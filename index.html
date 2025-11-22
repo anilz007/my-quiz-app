@@ -1,0 +1,416 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Class 5 Quiz App</title>
+  <style>
+    :root{
+      --bg-start: #ffe3a3;
+      --bg-end: #ffd1dc;
+      --card: #ffffff;
+      --accent: #6c63ff;
+      --success: #4caf50;
+      --danger: #f44336;
+      --muted: #666;
+    }
+    html,body{height:100%;}
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0; padding: 20px; box-sizing: border-box;
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .container{
+      width: 100%; max-width: 720px; margin: 20px; background: rgba(255,255,255,0.9);
+      border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding: 22px; text-align: center;
+    }
+
+    h1{margin:0 0 8px 0; color:var(--accent)}
+    #score{margin:4px 0; color:var(--muted)}
+    #progress{margin:6px 0 14px 0; color:var(--muted)}
+
+    #category-select{padding:8px 10px; border-radius:6px; border:1px solid #ddd; margin-bottom:12px}
+    .select-row{display:flex;align-items:center;justify-content:center;gap:10px}
+    .select-wrap{position:relative;display:inline-block}
+    #category-select{appearance:none;-webkit-appearance:none;-moz-appearance:none; padding:10px 36px 10px 12px; border-radius:8px; border:1px solid #e6e6f8; background:linear-gradient(180deg,#ffffff,#fbfbff); box-shadow:0 4px 10px rgba(108,99,255,0.06); font-weight:600}
+    .select-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;fill:var(--accent);opacity:0.9;width:18px;height:18px}
+    .cat-badge{background:var(--accent);color:#fff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:0 6px 14px rgba(108,99,255,0.12)}
+
+    #quiz-box { background: var(--card); padding: 18px; border-radius: 10px; max-width: 100%; box-sizing: border-box; }
+
+    #options{display:flex; flex-direction:column; gap:8px}
+
+    button { margin: 5px 0; padding: 10px; width: 100%; border-radius: 8px; border: none; cursor: pointer; font-size: 16px; transition: transform .12s ease, box-shadow .12s ease; }
+    button:active{ transform: translateY(1px); }
+
+    .option-btn{ background: #f1f3ff; color:#111; box-shadow: 0 4px 8px rgba(108,99,255,0.06); text-align:left; padding-left:14px }
+    .option-btn:hover{ box-shadow: 0 8px 16px rgba(108,99,255,0.12) }
+
+    .correct { background-color: rgba(76,175,80,0.12); border: 1px solid var(--success); }
+    .wrong { background-color: rgba(244,67,54,0.12); border: 1px solid var(--danger); }
+
+    /* Animations */
+    @keyframes correctPulse { 0%{ transform: scale(1);} 50%{ transform: scale(1.04);} 100%{ transform: scale(1);} }
+    @keyframes wrongShake { 0%{ transform: translateX(0);} 20%{ transform: translateX(-8px);} 40%{ transform: translateX(8px);} 60%{ transform: translateX(-6px);} 80%{ transform: translateX(6px);} 100%{ transform: translateX(0);} }
+
+    .animate-correct{ animation: correctPulse 500ms ease; box-shadow: 0 8px 18px rgba(76,175,80,0.14); }
+    .animate-wrong{ animation: wrongShake 550ms ease; box-shadow: 0 8px 18px rgba(244,67,54,0.12); }
+
+    /* Action buttons */
+    .actions { display:flex; gap:10px; margin-top:12px; }
+    .actions button{ flex:1 }
+    .primary{ background: linear-gradient(90deg,var(--accent),#9b84ff); color:white }
+
+    @media (max-width:480px){
+      body{padding:12px}
+      .container{padding:16px}
+      button{font-size:15px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Class 5 Quiz App</h1>
+  <h3 id="score">Score: 0</h3>
+  <h4 id="progress"></h4>
+
+  <div class="select-row" style="margin-bottom:10px;">
+    <label for="category-select" style="font-weight:600;color:var(--muted)">Category</label>
+    <div class="select-wrap">
+      <select id="category-select" onchange="changeCategory()"></select>
+      <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+    </div>
+    <span id="cat-count" class="cat-badge">0</span>
+  </div>
+
+  <div id="quiz-box">
+    <p id="question">Loading...</p>
+    <div id="options"></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" onclick="nextQuestion()">Next Question</button>
+    <button onclick="restartQuiz()">Restart Quiz</button>
+    <button onclick="toggleFullscreen()">Fullscreen</button>
+  </div>
+</div>
+
+<script>
+//   let questions = [
+//   {
+//     question: "0.01",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 0
+//   },
+//   {
+//     question: "3/5",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 1
+//   },
+//   {
+//     question: "9/4",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 2
+//   },
+//   {
+//     question: "2 1/3",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 3
+//   },
+//   {
+//     question: "0.75",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 0
+//   },
+//   {
+//     question: "4/7",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 1
+//   },
+//   {
+//     question: "11/3",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 2
+//   },
+//   {
+//     question: "5 2/5",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 3
+//   },
+//   {
+//     question: "0.5",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 0
+//   },
+//   {
+//     question: "7/9",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 1
+//   },
+//   {
+//     question: "13/6",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 2
+//   },
+//   {
+//     question: "3 3/4",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 3
+//   },
+//   {
+//     question: "0.2",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 0
+//   },
+//   {
+//     question: "2/3",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 1
+//   },
+//   {
+//     question: "15/4",
+//     options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+//     answer: 2
+//   }
+// ];
+
+let questions = [
+    {
+    question: "13/6",
+    options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+    answer: 2,
+    category: "Numbers"
+  },
+  {
+    question: "3 3/4",
+    options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+    answer: 3,
+    category: "Numbers"
+  },
+  {
+    question: "0.2",
+    options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+    answer: 0,
+    category: "Numbers"
+  },
+  {
+    question: "2/3",
+    options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+    answer: 1,
+    category: "Numbers"
+  },
+  {
+    question: "15/4",
+    options: ["decimal", "proper fraction", "improper fraction", "mixed fraction"],
+    answer: 2,
+    category: "Numbers"
+  },
+  {
+    question: "Ravi bought a pen for ₹10 and sold it for ₹15.",
+    options: ["Profit", "Loss"],
+    answer: 0,
+    category: "Business"
+  },
+  {
+    question: "Sita bought a book for ₹50 and sold it for ₹40.",
+    options: ["Profit", "Loss"],
+    answer: 1,
+    category: "Business"
+  },
+  {
+    question: "A shopkeeper bought a toy for ₹30 and sold it for ₹35.",
+    options: ["Profit", "Loss"],
+    answer: 0,
+    category: "Business"
+  },
+  {
+    question: "Aman bought a bat for ₹200 and sold it for ₹180.",
+    options: ["Profit", "Loss"],
+    answer: 1,
+    category: "Business"
+  },
+  {
+    question: "Neha bought chocolates for ₹20 and sold them for ₹25.",
+    options: ["Profit", "Loss"],
+    answer: 0,
+    category: "Business"
+  },
+  {
+    question: "Rahul bought a bag for ₹500 and sold it for ₹450.",
+    options: ["Profit", "Loss"],
+    answer: 1,
+    category: "Business"
+  },
+  {
+    question: "Meena bought a doll for ₹60 and sold it for ₹70.",
+    options: ["Profit", "Loss"],
+    answer: 0,
+    category: "Business"
+  },
+  {
+    question: "A fruit seller bought apples for ₹100 and sold them for ₹120.",
+    options: ["Profit", "Loss"],
+    answer: 0,
+    category: "Business"
+  },
+  {
+    question: "Rohit bought a cycle for ₹1500 and sold it for ₹1400.",
+    options: ["Profit", "Loss"],
+    answer: 1,
+    category: "Business"
+  },
+  {
+    question: "A shopkeeper bought a notebook for ₹20 and sold it for ₹18.",
+    options: ["Profit", "Loss"],
+    answer: 1,
+    category: "Business"
+  }
+];
+
+
+
+  let currentIndex = 0;
+  let score = 0;
+  let totalAttempted = 0;
+  let answered = false;
+  let filteredQuestions = [];
+
+  function loadQuestion() {
+    answered = false;
+    if (!filteredQuestions || filteredQuestions.length === 0) {
+      document.getElementById("question").innerText = "No questions available for this category.";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("progress").innerText = "";
+      return;
+    }
+
+    if (currentIndex < 0) currentIndex = 0;
+    if (currentIndex >= filteredQuestions.length) currentIndex = filteredQuestions.length - 1;
+
+    const q = filteredQuestions[currentIndex];
+    document.getElementById("question").innerText = q.question;
+    document.getElementById("progress").innerText = `Question ${currentIndex + 1} of ${filteredQuestions.length}`;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((opt, index) => {
+      const btn = document.createElement("button");
+      btn.className = 'option-btn';
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(btn, index);
+      optionsDiv.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(button, selected) {
+    if (answered) return;
+    answered = true;
+
+    const correct = filteredQuestions[currentIndex].answer;
+    const buttons = document.querySelectorAll("#options button");
+
+    buttons.forEach((btn, idx) => {
+      if (idx === correct) {
+        btn.classList.add("correct");
+        // animate correct answer
+        btn.classList.add('animate-correct');
+        btn.addEventListener('animationend', () => btn.classList.remove('animate-correct'), { once: true });
+      }
+      if (idx === selected && selected !== correct) {
+        btn.classList.add("wrong");
+        // animate wrong selection
+        btn.classList.add('animate-wrong');
+        btn.addEventListener('animationend', () => btn.classList.remove('animate-wrong'), { once: true });
+      }
+      btn.disabled = true;
+    });
+
+    totalAttempted++;
+
+    if (selected === correct) {
+      score++;
+    }
+
+    document.getElementById("score").innerText = `Score: ${score} / ${totalAttempted}`;
+  }
+
+  function nextQuestion() {
+    currentIndex++;
+    if (filteredQuestions && currentIndex < filteredQuestions.length) {
+      loadQuestion();
+    } else {
+      document.getElementById("question").innerText = "Quiz Finished!";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("progress").innerText = "";
+      const outOf = filteredQuestions ? filteredQuestions.length : 0;
+      alert(`Final Score: ${score} out of ${outOf}`);
+    }
+  }
+
+  function restartQuiz() {
+    currentIndex = 0;
+    score = 0;
+    totalAttempted = 0;
+    document.getElementById("score").innerText = "Score: 0";
+    loadQuestion();
+  }
+
+  function populateCategories() {
+    const select = document.getElementById('category-select');
+    const categories = Array.from(new Set(questions.map(q => q.category))).sort();
+    select.innerHTML = '';
+    const optAll = document.createElement('option');
+    optAll.value = 'All';
+    optAll.innerText = 'All';
+    select.appendChild(optAll);
+    categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.innerText = cat;
+      select.appendChild(opt);
+    });
+    select.value = 'All';
+  }
+
+  function applyFilter() {
+    const selected = document.getElementById('category-select').value;
+    if (selected === 'All') {
+      filteredQuestions = questions.slice();
+    } else {
+      filteredQuestions = questions.filter(q => q.category === selected);
+    }
+    currentIndex = 0;
+    score = 0;
+    totalAttempted = 0;
+    document.getElementById('score').innerText = `Score: ${score}`;
+    // update category count badge
+    const countEl = document.getElementById('cat-count');
+    if (countEl) countEl.innerText = filteredQuestions ? filteredQuestions.length : 0;
+    loadQuestion();
+  }
+
+  function changeCategory() {
+    applyFilter();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  }
+
+  populateCategories();
+  applyFilter();
+</script>
+
+</body>
+</html>

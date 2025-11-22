@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Class 5 Quiz App</title>
   <style>
     :root{
@@ -23,14 +24,14 @@
     }
 
     .container{
-      width: 100%; max-width: 720px; margin: 20px; background: rgba(255,255,255,0.9);
+      width: 100%; max-width: 720px; margin: 12px; background: rgba(255,255,255,0.95);
       border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12);
-      padding: 22px; text-align: center;
+      padding: 18px; text-align: center; display:flex; flex-direction:column; justify-content:space-between; min-height: calc(100vh - 36px);
     }
 
-    h1{margin:0 0 8px 0; color:var(--accent)}
-    #score{margin:4px 0; color:var(--muted)}
-    #progress{margin:6px 0 14px 0; color:var(--muted)}
+    h1{margin:0 0 8px 0; color:var(--accent); font-size:24px}
+    #score{margin:6px 0; color:var(--muted); font-size:15px}
+    #progress{margin:8px 0 14px 0; color:var(--muted); font-size:14px}
 
     #category-select{padding:8px 10px; border-radius:6px; border:1px solid #ddd; margin-bottom:12px}
     .select-row{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -39,14 +40,16 @@
     .select-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;fill:var(--accent);opacity:0.9;width:18px;height:18px}
     .cat-badge{background:var(--accent);color:#fff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:0 6px 14px rgba(108,99,255,0.12)}
 
-    #quiz-box { background: var(--card); padding: 18px; border-radius: 10px; max-width: 100%; box-sizing: border-box; }
+    #quiz-box { background: var(--card); padding: 18px; border-radius: 10px; max-width: 100%; box-sizing: border-box; flex:1; display:flex; flex-direction:column; justify-content:flex-start }
 
-    #options{display:flex; flex-direction:column; gap:8px}
+    #options{display:flex; flex-direction:column; gap:10px; margin-top:8px}
+
+    #question{font-size:18px; line-height:1.4; color:#222; font-weight:600; margin:6px 0 8px}
 
     button { margin: 5px 0; padding: 10px; width: 100%; border-radius: 8px; border: none; cursor: pointer; font-size: 16px; transition: transform .12s ease, box-shadow .12s ease; }
     button:active{ transform: translateY(1px); }
 
-    .option-btn{ background: #f1f3ff; color:#111; box-shadow: 0 4px 8px rgba(108,99,255,0.06); text-align:left; padding-left:14px }
+    .option-btn{ background: #f1f3ff; color:#111; box-shadow: 0 4px 8px rgba(108,99,255,0.06); text-align:left; padding-left:14px; padding-top:12px; padding-bottom:12px }
     .option-btn:hover{ box-shadow: 0 8px 16px rgba(108,99,255,0.12) }
 
     .correct { background-color: rgba(76,175,80,0.12); border: 1px solid var(--success); }
@@ -60,14 +63,21 @@
     .animate-wrong{ animation: wrongShake 550ms ease; box-shadow: 0 8px 18px rgba(244,67,54,0.12); }
 
     /* Action buttons */
-    .actions { display:flex; gap:10px; margin-top:12px; }
-    .actions button{ flex:1 }
+    .actions { display:flex; gap:10px; margin-top:14px; align-items:center }
+    .actions button{ flex:1; padding:12px 8px }
     .primary{ background: linear-gradient(90deg,var(--accent),#9b84ff); color:white }
 
     @media (max-width:480px){
-      body{padding:12px}
-      .container{padding:16px}
-      button{font-size:15px}
+      html,body{height:100%}
+      body{padding:8px}
+      .container{padding:12px; margin:8px; border-radius:10px; min-height: calc(100vh - 16px)}
+      h1{font-size:20px}
+      #question{font-size:20px}
+      .option-btn{font-size:18px; padding-top:14px; padding-bottom:14px}
+      .cat-badge{font-size:12px;padding:6px 9px}
+      .select-wrap{min-width:160px}
+      .actions{flex-direction:column}
+      .actions button{width:100%}
     }
   </style>
 </head>
